@@ -17,6 +17,11 @@
 ### 1. Download
 Grab the latest pre-built Windows x64 binary (`racec-windows-x64.zip`) from the [**Releases**](https://github.com) page and extract it to a folder of your choice (e.g., `C:\race\bin`).
 
+### Prerequisites
+- **Windows x64**
+- **Clang** (via [MSYS2 UCRT64](https://msys2.org) or [LLVM](https://github.com)) available in your system `PATH` (along with `glfw3` for graphics examples).
+
+
 *(Optional)* Add the extracted folder to your system `PATH` so you can invoke `racec` from any terminal.
 
 ### 2. Write your first program (`hello.race`)
