@@ -1,9 +1,9 @@
-# 🎄 racec — Native Compiler for the racelang language
+# 🎄 racec — Native Compiler for the Race Language
 
 > **Merry Christmas 2026 & Happy Coding!** 🎅✨  
 > Welcome to the first alpha pre-release of `racec` — a holiday gift for systems programming and compiler enthusiasts!
 
-**`racec`** is the official native compiler for the **racelang** (`.race`) programming language. Built from scratch in C on top of the **LLVM** backend, it compiles `.race` source files directly into fast, standalone native machine code (`.exe`).
+**`racec`** is the official native compiler for the **Race** (`.race`) programming language. Built from scratch in C on top of the **LLVM** backend, it compiles `.race` source files directly into fast, standalone native machine code (`.exe`).
 
 ## ✨ Features
 
@@ -14,19 +14,18 @@
 
 ## 🚀 Quick Start
 
-### 1. Download
-Grab the latest pre-built Windows x64 binary (`racec-windows-x64.zip`) from the [**Releases**](https://github.com) page and extract it to a folder of your choice (e.g., `C:\race\bin`).
-
 ### Prerequisites
 - **Windows x64**
-- **Clang** (via [MSYS2 UCRT64](https://msys2.org) or [LLVM](https://github.com)) available in your system `PATH` (along with `glfw3` for graphics examples).
+- **Clang** (via [MSYS2 UCRT64](https://msys2.org) or [LLVM](https://github.com)) available in your system `PATH`.
 
+### 1. Download
+Grab the latest pre-built Windows x64 binary (`racec-windows-x64.zip`) from the [**Releases**](https://github.com) page and extract it to a folder of your choice (e.g., `C:\race\bin`).
 
 *(Optional)* Add the extracted folder to your system `PATH` so you can invoke `racec` from any terminal.
 
 ### 2. Write your first program (`hello.race`)
 ```rust
-extern fn puts(s: string) -> i32;
+extern fn printf(format: string) -> i32;
 
 struct Vec3 {
     x: f32,
@@ -40,13 +39,14 @@ fn main() -> void {
     v.y = 2.0;
     v.z = 3.0;
 
-    puts("Merry Christmas from Race!");
+    let _ = printf("Merry Christmas from Race!\n");
 }
 ```
 
 ### 3. Compile & Run
 ```bash
 racec hello.race
+hello.exe
 ```
 
 ## 🛠️ Ecosystem
