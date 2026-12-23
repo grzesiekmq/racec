@@ -1,0 +1,2008 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Building a Software Ray Tracer with Race">
+      
+      
+        <meta name="author" content="grzesiekmq">
+      
+      
+        <link rel="canonical" href="https://grzesiekmq.github.io/racec/chapters/sampling-strategies/">
+      
+      
+        <link rel="prev" href="../path-tracing/">
+      
+      
+        <link rel="next" href="../rendering-optimization/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Sampling Strategies - RaceLang Book</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-20-sampling-strategies-and-noise-reduction" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="RaceLang Book" class="md-header__button md-logo" aria-label="RaceLang Book" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            RaceLang Book
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sampling Strategies
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/grzesiekmq/racec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    grzesiekmq/racec
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="RaceLang Book" class="md-nav__button md-logo" aria-label="RaceLang Book" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    RaceLang Book
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/grzesiekmq/racec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    grzesiekmq/racec
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lang-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../control-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../external-and-native/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Functions and Native Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ds-graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Structures for Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pix-buffers-and-img-rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pixel Buffers and Image Rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intro-raytracing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to Ray Tracing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../putting-rt-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Putting the Ray Tracer Together
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tri-based-geom/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triangle-Based Geometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../acceleration-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceleration Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../camera-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camera Models and Ray Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../surface-normals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surface Normals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../light-sources-and-rendering-eq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light Sources and the Rendering Equation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BRDF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metallic-roughness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metallic-Roughness Material Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../texture-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Texture Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shadow-rays/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shadow Rays and Visibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reflection-and-refraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reflection and Refraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../path-tracing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path Tracing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling Strategies
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#201-why-sampling-produces-noise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.1 Why Sampling Produces Noise
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#202-samples-per-pixel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.2 Samples Per Pixel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#203-random-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.3 Random Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#204-jittered-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.4 Jittered Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#205-stratified-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.5 Stratified Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#206-low-discrepancy-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.6 Low-Discrepancy Sequences
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#207-importance-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.7 Importance Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#208-anti-aliasing-through-subpixel-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.8 Anti-Aliasing Through Subpixel Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#209-adaptive-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.9 Adaptive Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2010-denoising" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.10 Denoising
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2011-a-practical-sampling-strategy-for-race" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.11 A Practical Sampling Strategy for Race
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2012-looking-ahead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.12 Looking Ahead
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rendering-optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bvh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BVH Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene Representation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../loading-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading 3D Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../color-spaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Color Spaces and Tone Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pbs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physically Based Shading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../env-lighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment Lighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mem-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing-and-validating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing and Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../complete-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Complete Static Scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rendering-pipeline-to-racelang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering Pipeline in RaceLang
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendices
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendices
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../A/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix E
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about-author/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About the Author
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#201-why-sampling-produces-noise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.1 Why Sampling Produces Noise
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#202-samples-per-pixel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.2 Samples Per Pixel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#203-random-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.3 Random Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#204-jittered-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.4 Jittered Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#205-stratified-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.5 Stratified Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#206-low-discrepancy-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.6 Low-Discrepancy Sequences
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#207-importance-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.7 Importance Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#208-anti-aliasing-through-subpixel-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.8 Anti-Aliasing Through Subpixel Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#209-adaptive-sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.9 Adaptive Sampling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2010-denoising" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.10 Denoising
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2011-a-practical-sampling-strategy-for-race" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.11 A Practical Sampling Strategy for Race
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2012-looking-ahead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.12 Looking Ahead
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="chapter-20-sampling-strategies-and-noise-reduction">Chapter 20 – Sampling Strategies and Noise Reduction<a class="headerlink" href="#chapter-20-sampling-strategies-and-noise-reduction" title="Permanent link">&para;</a></h1>
+<h2 id="201-why-sampling-produces-noise">20.1 Why Sampling Produces Noise<a class="headerlink" href="#201-why-sampling-produces-noise" title="Permanent link">&para;</a></h2>
+<p>Path tracing estimates lighting by tracing a finite number of paths from each pixel. Because the paths are selected using random or pseudo-random samples, two renderings of the same scene may produce slightly different results.</p>
+<p>This variation appears as image noise.</p>
+<p>A small number of samples per pixel can produce visible fluctuations in brightness, especially in areas illuminated indirectly or by small light sources.</p>
+<p>Increasing the number of samples generally reduces this noise. However, the improvement becomes progressively smaller.</p>
+<p>For many Monte Carlo estimators, the standard deviation decreases approximately with the square root of the sample count:</p>
+<p>[
+\sigma_N \propto \frac{1}{\sqrt{N}}
+]</p>
+<p>This means that reducing noise by a factor of two typically requires four times as many samples.</p>
+<p>The goal is therefore not simply to trace more rays. It is to choose samples more effectively.</p>
+<h2 id="202-samples-per-pixel">20.2 Samples Per Pixel<a class="headerlink" href="#202-samples-per-pixel" title="Permanent link">&para;</a></h2>
+<p>Samples per pixel (SPP) describes how many independent camera samples are evaluated for each pixel.</p>
+<p>For example:</p>
+<ul>
+<li>1 SPP: one camera sample per pixel.</li>
+<li>4 SPP: four samples per pixel.</li>
+<li>16 SPP: sixteen samples per pixel.</li>
+<li>64 SPP: sixty-four samples per pixel.</li>
+</ul>
+<p>Each sample can produce a slightly different radiance estimate. The final pixel value is calculated by averaging the accumulated samples:</p>
+<p>[
+L_{\text{pixel}} =
+\frac{1}{N}
+\sum_{i=1}^{N} L_i
+]</p>
+<p>Where:</p>
+<ul>
+<li>(N) is the number of samples.</li>
+<li>(L_i) is the radiance estimated by sample (i).</li>
+</ul>
+<p>Higher SPP usually improves image stability, but increases rendering time.</p>
+<h2 id="203-random-sampling">20.3 Random Sampling<a class="headerlink" href="#203-random-sampling" title="Permanent link">&para;</a></h2>
+<p>The simplest strategy is to select sample positions independently and randomly.</p>
+<p>For camera sampling, a random position is selected inside each pixel. This allows rays to originate from different locations within the pixel area rather than always passing through its center.</p>
+<p>Random sampling is easy to understand and implement. However, it can produce uneven distributions. Some regions may contain clusters of samples while others contain relatively few.</p>
+<p>These irregularities contribute to visible noise.</p>
+<h2 id="204-jittered-sampling">20.4 Jittered Sampling<a class="headerlink" href="#204-jittered-sampling" title="Permanent link">&para;</a></h2>
+<p>Jittered sampling divides a pixel into smaller regions and selects one random position inside each region.</p>
+<p>For example, a pixel can be divided into a 2 × 2 grid:</p>
+<p>[
+N = 2 \times 2 = 4
+]</p>
+<p>One sample is selected from each cell.</p>
+<p>This approach provides a more uniform distribution than unrestricted random sampling while preserving some randomness.</p>
+<p>Jittered sampling is particularly useful for anti-aliasing because it distributes camera rays across the pixel area.</p>
+<h2 id="205-stratified-sampling">20.5 Stratified Sampling<a class="headerlink" href="#205-stratified-sampling" title="Permanent link">&para;</a></h2>
+<p>Stratified sampling generalizes the idea of dividing a sampling domain into smaller regions.</p>
+<p>Instead of allowing all samples to fall anywhere in the domain, the domain is partitioned into strata. Samples are then distributed among those regions.</p>
+<p>This reduces the probability of large gaps or clusters.</p>
+<p>Stratification can be applied to different sampling dimensions, including:</p>
+<ul>
+<li>Pixel positions.</li>
+<li>Light source positions.</li>
+<li>Reflection directions.</li>
+<li>Lens positions.</li>
+<li>Time values for motion blur.</li>
+</ul>
+<p>The main advantage is better sample coverage with the same number of samples.</p>
+<h2 id="206-low-discrepancy-sequences">20.6 Low-Discrepancy Sequences<a class="headerlink" href="#206-low-discrepancy-sequences" title="Permanent link">&para;</a></h2>
+<p>Another approach is to use deterministic sequences designed to distribute points more uniformly than ordinary random sampling.</p>
+<p>Examples include:</p>
+<ul>
+<li>Halton sequences.</li>
+<li>Sobol sequences.</li>
+</ul>
+<p>These are known as low-discrepancy sequences.</p>
+<p>Unlike independent random samples, low-discrepancy samples are constructed to avoid excessive clustering and large empty regions.</p>
+<p>They are useful in Monte Carlo rendering because a more uniform distribution can reduce integration error for many types of functions.</p>
+<p>Their effectiveness depends on how samples are mapped to the dimensions of the rendering problem. Poor mappings or unsuitable dimensional ordering can reduce their benefits.</p>
+<h2 id="207-importance-sampling">20.7 Importance Sampling<a class="headerlink" href="#207-importance-sampling" title="Permanent link">&para;</a></h2>
+<p>Not every direction contributes equally to the final lighting result.</p>
+<p>For example, when evaluating direct illumination, directions pointing toward a light source are generally more useful than directions pointing into empty space.</p>
+<p>Importance sampling uses a probability distribution that favors samples expected to contribute more strongly to the result.</p>
+<p>The probability density function (PDF) describes how likely a sample is to be selected from a particular region.</p>
+<p>When estimating an integral, samples must be weighted according to their probability:</p>
+<p>[
+I \approx
+\frac{1}{N}
+\sum_{i=1}^{N}
+\frac{f(x_i)}{p(x_i)}
+]</p>
+<p>Where:</p>
+<ul>
+<li>(f(x_i)) is the function being evaluated.</li>
+<li>(p(x_i)) is the probability density of the sample.</li>
+<li>(N) is the number of samples.</li>
+</ul>
+<p>Importance sampling does not simply select bright directions and ignore everything else. The PDF weighting is essential to preserve a correct estimate.</p>
+<h2 id="208-anti-aliasing-through-subpixel-sampling">20.8 Anti-Aliasing Through Subpixel Sampling<a class="headerlink" href="#208-anti-aliasing-through-subpixel-sampling" title="Permanent link">&para;</a></h2>
+<p>A pixel represents an area of the image, not just a single mathematical point.</p>
+<p>If the renderer evaluates only the center of each pixel, thin geometry and sharp edges can produce aliasing.</p>
+<p>Subpixel sampling addresses this by tracing multiple camera rays through different positions within the pixel.</p>
+<p>The resulting values are combined into one pixel estimate.</p>
+<p>This produces smoother transitions along object boundaries and reduces jagged edges.</p>
+<p>For a car model, anti-aliasing is especially important around:</p>
+<ul>
+<li>Body contours.</li>
+<li>Mirrors.</li>
+<li>Windows.</li>
+<li>Wheel boundaries.</li>
+<li>Thin geometric details.</li>
+</ul>
+<p>Subpixel sampling is therefore useful even before implementing advanced lighting.</p>
+<h2 id="209-adaptive-sampling">20.9 Adaptive Sampling<a class="headerlink" href="#209-adaptive-sampling" title="Permanent link">&para;</a></h2>
+<p>A fixed number of samples per pixel is not always efficient.</p>
+<p>Some parts of an image converge quickly, while others remain noisy. Adaptive sampling attempts to allocate more samples to pixels that need them.</p>
+<p>A renderer can estimate the variance of accumulated samples and use it to decide whether additional sampling is necessary.</p>
+<p>A simplified strategy is:</p>
+<ol>
+<li>Generate an initial number of samples.</li>
+<li>Estimate the variance for each pixel.</li>
+<li>Identify pixels whose estimates remain unstable.</li>
+<li>Allocate additional samples to those pixels.</li>
+<li>Stop when a chosen convergence condition is satisfied or a maximum sample count is reached.</li>
+</ol>
+<p>Adaptive sampling can save substantial rendering time, especially when noise is concentrated in specific regions.</p>
+<p>However, convergence thresholds must be selected carefully. An overly aggressive stopping condition can leave visible noise in the final image.</p>
+<h2 id="2010-denoising">20.10 Denoising<a class="headerlink" href="#2010-denoising" title="Permanent link">&para;</a></h2>
+<p>Denoising attempts to reduce visible noise in an image after or during rendering.</p>
+<p>There are two broad approaches.</p>
+<p><strong>More accurate sampling</strong></p>
+<p>The renderer traces additional paths and improves the statistical estimate itself.</p>
+<p><strong>Image-space denoising</strong></p>
+<p>A separate algorithm analyzes the rendered image and attempts to remove noise while preserving important details.</p>
+<p>Modern denoisers may use information such as:</p>
+<ul>
+<li>Surface normals.</li>
+<li>Depth.</li>
+<li>Albedo.</li>
+<li>Motion vectors.</li>
+</ul>
+<p>These additional inputs help distinguish actual geometric and material boundaries from random variations.</p>
+<p>Denoising can produce useful results with relatively few samples, but it may also remove fine details or introduce artifacts. It should not be treated as a replacement for physically meaningful sampling.</p>
+<h2 id="2011-a-practical-sampling-strategy-for-race">20.11 A Practical Sampling Strategy for Race<a class="headerlink" href="#2011-a-practical-sampling-strategy-for-race" title="Permanent link">&para;</a></h2>
+<p>The first implementation should remain simple.</p>
+<p>A reasonable development sequence is:</p>
+<ol>
+<li>Generate one camera sample per pixel.</li>
+<li>Add multiple samples per pixel.</li>
+<li>Introduce jittered subpixel positions.</li>
+<li>Accumulate and average sample results.</li>
+<li>Add stratified sampling.</li>
+<li>Experiment with low-discrepancy sequences.</li>
+<li>Introduce importance sampling for direct lighting.</li>
+<li>Add adaptive sampling when the renderer supports reliable variance estimation.</li>
+</ol>
+<p>Each stage builds on the previous one and provides a measurable improvement.</p>
+<h2 id="2012-looking-ahead">20.12 Looking Ahead<a class="headerlink" href="#2012-looking-ahead" title="Permanent link">&para;</a></h2>
+<p>Sampling quality affects almost every part of a path tracer. It influences anti-aliasing, direct illumination, indirect lighting, reflections, refractions, and material appearance.</p>
+<p>For Race, these techniques are planned rendering capabilities rather than existing language features.</p>
+<p>The long-term objective is to use them in a software ray tracer capable of rendering detailed racing vehicles and environments. A car model introduces many different geometric features, materials, and lighting conditions, making efficient sampling especially important.</p>
+<p>The next step is to examine how rendering performance can be improved through parallel execution and efficient memory access.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

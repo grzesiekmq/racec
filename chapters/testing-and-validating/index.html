@@ -1,0 +1,2060 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Building a Software Ray Tracer with Race">
+      
+      
+        <meta name="author" content="grzesiekmq">
+      
+      
+        <link rel="canonical" href="https://grzesiekmq.github.io/racec/chapters/testing-and-validating/">
+      
+      
+        <link rel="prev" href="../mem-management/">
+      
+      
+        <link rel="next" href="../complete-scene/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Testing and Validation - RaceLang Book</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-29-testing-and-validating-a-ray-tracer" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="RaceLang Book" class="md-header__button md-logo" aria-label="RaceLang Book" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            RaceLang Book
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Testing and Validation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/grzesiekmq/racec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    grzesiekmq/racec
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="RaceLang Book" class="md-nav__button md-logo" aria-label="RaceLang Book" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    RaceLang Book
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/grzesiekmq/racec" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    grzesiekmq/racec
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lang-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../control-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../external-and-native/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External Functions and Native Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ds-graphics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Structures for Graphics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pix-buffers-and-img-rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pixel Buffers and Image Rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intro-raytracing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction to Ray Tracing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../putting-rt-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Putting the Ray Tracer Together
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tri-based-geom/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Triangle-Based Geometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../acceleration-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceleration Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../camera-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camera Models and Ray Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../surface-normals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Surface Normals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../light-sources-and-rendering-eq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Light Sources and the Rendering Equation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BRDF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metallic-roughness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metallic-Roughness Material Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../texture-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Texture Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shadow-rays/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shadow Rays and Visibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reflection-and-refraction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reflection and Refraction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../path-tracing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path Tracing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sampling-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sampling Strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rendering-optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bvh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BVH Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene Representation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../loading-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading 3D Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../color-spaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Color Spaces and Tone Mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pbs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physically Based Shading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../env-lighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment Lighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mem-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing and Validation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing and Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#291-why-rendering-needs-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.1 Why Rendering Needs Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#292-unit-testing-mathematical-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.2 Unit Testing Mathematical Operations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#293-testing-ray-intersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.3 Testing Ray Intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#294-testing-aabb-intersection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.4 Testing AABB Intersection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#295-comparing-bvh-with-brute-force" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.5 Comparing BVH with Brute Force
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#296-testing-normals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.6 Testing Normals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#297-testing-materials-and-lighting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.7 Testing Materials and Lighting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#298-reference-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.8 Reference Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#299-deterministic-rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.9 Deterministic Rendering
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2910-performance-regression-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.10 Performance Regression Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2911-image-regression-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.11 Image Regression Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2912-a-practical-testing-roadmap-for-race" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.12 A Practical Testing Roadmap for Race
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2913-looking-ahead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.13 Looking Ahead
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../complete-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Complete Static Scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rendering-pipeline-to-racelang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering Pipeline in RaceLang
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendices
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendices
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../A/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix E
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about-author/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About the Author
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#291-why-rendering-needs-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.1 Why Rendering Needs Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#292-unit-testing-mathematical-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.2 Unit Testing Mathematical Operations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#293-testing-ray-intersections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.3 Testing Ray Intersections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#294-testing-aabb-intersection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.4 Testing AABB Intersection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#295-comparing-bvh-with-brute-force" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.5 Comparing BVH with Brute Force
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#296-testing-normals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.6 Testing Normals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#297-testing-materials-and-lighting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.7 Testing Materials and Lighting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#298-reference-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.8 Reference Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#299-deterministic-rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.9 Deterministic Rendering
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2910-performance-regression-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.10 Performance Regression Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2911-image-regression-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.11 Image Regression Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2912-a-practical-testing-roadmap-for-race" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.12 A Practical Testing Roadmap for Race
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2913-looking-ahead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        29.13 Looking Ahead
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="chapter-29-testing-and-validating-a-ray-tracer">Chapter 29 – Testing and Validating a Ray Tracer<a class="headerlink" href="#chapter-29-testing-and-validating-a-ray-tracer" title="Permanent link">&para;</a></h1>
+<h2 id="291-why-rendering-needs-validation">29.1 Why Rendering Needs Validation<a class="headerlink" href="#291-why-rendering-needs-validation" title="Permanent link">&para;</a></h2>
+<p>A ray tracer combines geometry, mathematics, materials, lighting, and numerical calculations.</p>
+<p>An error in any of these areas can affect the final image.</p>
+<p>For example:</p>
+<ul>
+<li>Incorrect ray directions can distort the camera projection.</li>
+<li>Incorrect intersection calculations can produce missing geometry.</li>
+<li>Incorrect normals can reverse lighting responses.</li>
+<li>Incorrect BRDF evaluation can produce unrealistic reflections.</li>
+<li>Incorrect color conversion can change the final image.</li>
+</ul>
+<p>A renderer should therefore be tested at multiple levels rather than evaluated only by looking at the final image.</p>
+<h2 id="292-unit-testing-mathematical-operations">29.2 Unit Testing Mathematical Operations<a class="headerlink" href="#292-unit-testing-mathematical-operations" title="Permanent link">&para;</a></h2>
+<p>The first level of validation focuses on individual mathematical operations.</p>
+<p>Useful tests include:</p>
+<ul>
+<li>Vector addition and subtraction.</li>
+<li>Dot products.</li>
+<li>Cross products.</li>
+<li>Vector normalization.</li>
+<li>Matrix multiplication.</li>
+<li>Matrix inversion.</li>
+<li>Ray generation.</li>
+<li>Bounding-box intersection.</li>
+</ul>
+<p>For example, the dot product of two perpendicular vectors should be zero:</p>
+<p>[
+(1,0,0)\cdot(0,1,0)=0
+]</p>
+<p>The length of a normalized vector should be approximately one:</p>
+<p>[
+|\mathbf{v}| \approx 1
+]</p>
+<p>Floating-point calculations require a tolerance when comparing expected and actual results.</p>
+<p>Exact equality is generally inappropriate for many mathematical operations.</p>
+<h2 id="293-testing-ray-intersections">29.3 Testing Ray Intersections<a class="headerlink" href="#293-testing-ray-intersections" title="Permanent link">&para;</a></h2>
+<p>Intersection routines should be tested independently from shading.</p>
+<p>For a sphere centered at the origin with radius one, a ray traveling along the negative Z axis from ((0,0,3)) should intersect the sphere.</p>
+<p>A ray passing outside the sphere should produce no intersection.</p>
+<p>Additional cases should cover:</p>
+<ul>
+<li>Tangential intersections.</li>
+<li>Rays starting inside a sphere.</li>
+<li>Rays pointing away from the sphere.</li>
+<li>Intersections behind the ray origin.</li>
+<li>Degenerate or invalid inputs.</li>
+</ul>
+<p>Triangle intersection routines need similarly varied tests.</p>
+<p>Testing edge cases is particularly important because geometric algorithms often fail near boundaries.</p>
+<h2 id="294-testing-aabb-intersection">29.4 Testing AABB Intersection<a class="headerlink" href="#294-testing-aabb-intersection" title="Permanent link">&para;</a></h2>
+<p>Bounding-box intersection tests are essential for BVH correctness.</p>
+<p>A useful test suite should include:</p>
+<ul>
+<li>Rays passing through the box.</li>
+<li>Rays missing the box.</li>
+<li>Rays parallel to one or more box axes.</li>
+<li>Rays originating inside the box.</li>
+<li>Rays touching a box boundary.</li>
+<li>Rays whose valid intersection lies outside the permitted ray interval.</li>
+</ul>
+<p>The BVH must never reject a node containing a valid closer intersection.</p>
+<p>An incorrect bounding-box test can silently remove visible geometry from the rendered result.</p>
+<h2 id="295-comparing-bvh-with-brute-force">29.5 Comparing BVH with Brute Force<a class="headerlink" href="#295-comparing-bvh-with-brute-force" title="Permanent link">&para;</a></h2>
+<p>One of the most effective validation methods is to compare accelerated intersection results with a simple brute-force implementation.</p>
+<p>The brute-force renderer tests every primitive.</p>
+<p>The BVH renderer uses hierarchical traversal to reduce the number of tests.</p>
+<p>For the same scene and ray, both implementations should identify the same closest valid intersection.</p>
+<p>A comparison can check:</p>
+<ul>
+<li>Whether an intersection exists.</li>
+<li>Which primitive was hit.</li>
+<li>The closest distance.</li>
+<li>The intersection position.</li>
+<li>The resulting surface normal.</li>
+</ul>
+<p>Small floating-point differences may be acceptable, but meaningful differences indicate a problem.</p>
+<p>This technique is useful when developing new acceleration structures.</p>
+<h2 id="296-testing-normals">29.6 Testing Normals<a class="headerlink" href="#296-testing-normals" title="Permanent link">&para;</a></h2>
+<p>Surface normals directly affect shading.</p>
+<p>For a triangle with vertices (A), (B), and (C), a geometric normal can be calculated using:</p>
+<p>[
+\mathbf{n} =
+\frac{(B-A)\times(C-A)}
+{|(B-A)\times(C-A)|}
+]</p>
+<p>A test should verify that the resulting normal:</p>
+<ul>
+<li>Has approximately unit length.</li>
+<li>Is perpendicular to the triangle edges.</li>
+<li>Has the expected orientation.</li>
+</ul>
+<p>Reversing the vertex order reverses the normal direction.</p>
+<p>This is important when importing models because inconsistent triangle winding can produce incorrect surface orientation.</p>
+<h2 id="297-testing-materials-and-lighting">29.7 Testing Materials and Lighting<a class="headerlink" href="#297-testing-materials-and-lighting" title="Permanent link">&para;</a></h2>
+<p>Material models should be tested using controlled scenes.</p>
+<p>A useful test scene can contain:</p>
+<ul>
+<li>A diffuse sphere.</li>
+<li>A metallic sphere.</li>
+<li>A rough dielectric surface.</li>
+<li>A smooth reflective surface.</li>
+<li>A transparent object.</li>
+</ul>
+<p>Each object can be illuminated using the same environment.</p>
+<p>This makes it easier to compare material responses without changing multiple variables at once.</p>
+<p>For physically based materials, validation should also consider energy conservation and expected Fresnel behavior.</p>
+<h2 id="298-reference-images">29.8 Reference Images<a class="headerlink" href="#298-reference-images" title="Permanent link">&para;</a></h2>
+<p>Reference images provide another way to evaluate rendering results.</p>
+<p>A renderer can be tested using scenes with known geometry, materials, and lighting.</p>
+<p>The resulting image can be compared with an established reference.</p>
+<p>Pixel-by-pixel comparison is useful when the rendering conditions are identical.</p>
+<p>However, physically based rendering often involves stochastic sampling, so exact equality may not be realistic.</p>
+<p>More useful comparisons may include:</p>
+<ul>
+<li>Mean absolute error.</li>
+<li>Mean squared error.</li>
+<li>Root mean squared error.</li>
+<li>Structural Similarity Index.</li>
+</ul>
+<p>These metrics measure different aspects of image differences and should not be treated as interchangeable.</p>
+<h2 id="299-deterministic-rendering">29.9 Deterministic Rendering<a class="headerlink" href="#299-deterministic-rendering" title="Permanent link">&para;</a></h2>
+<p>Random sampling makes rendering results vary between executions.</p>
+<p>This can make debugging difficult because a visual difference may be caused by sampling variation rather than a code change.</p>
+<p>A fixed random seed provides repeatable sample sequences.</p>
+<p>For a given scene, camera, configuration, and seed, the renderer should produce the same sampling pattern.</p>
+<p>Deterministic rendering makes automated tests and image comparisons much easier.</p>
+<p>It is especially useful when developing Monte Carlo algorithms.</p>
+<h2 id="2910-performance-regression-testing">29.10 Performance Regression Testing<a class="headerlink" href="#2910-performance-regression-testing" title="Permanent link">&para;</a></h2>
+<p>Correctness is not the only aspect that needs validation.</p>
+<p>Optimization changes can introduce unexpected performance regressions.</p>
+<p>A benchmark suite should measure representative scenes with different characteristics:</p>
+<ul>
+<li>Simple geometry.</li>
+<li>Dense triangle meshes.</li>
+<li>Large textures.</li>
+<li>Many BVH nodes.</li>
+<li>Complex materials.</li>
+<li>Different image resolutions.</li>
+</ul>
+<p>Useful measurements include:</p>
+<ul>
+<li>Total render time.</li>
+<li>Rays traced per second.</li>
+<li>Intersection tests per ray.</li>
+<li>Average BVH traversal depth.</li>
+<li>Memory consumption.</li>
+</ul>
+<p>Performance measurements should use consistent hardware, scene settings, and rendering configurations whenever possible.</p>
+<h2 id="2911-image-regression-testing">29.11 Image Regression Testing<a class="headerlink" href="#2911-image-regression-testing" title="Permanent link">&para;</a></h2>
+<p>An image regression test stores a previously generated image as a reference.</p>
+<p>After modifying the renderer, the same scene is rendered again.</p>
+<p>The new image is compared with the reference.</p>
+<p>If the difference exceeds a chosen tolerance, the test reports a possible regression.</p>
+<p>This approach is useful for detecting unintended changes in:</p>
+<ul>
+<li>Geometry.</li>
+<li>Material evaluation.</li>
+<li>Lighting.</li>
+<li>Texture sampling.</li>
+<li>Tone mapping.</li>
+<li>Color conversion.</li>
+</ul>
+<p>Some differences may be expected after intentional rendering changes. Reference images should therefore be updated only after the new behavior has been reviewed.</p>
+<h2 id="2912-a-practical-testing-roadmap-for-race">29.12 A Practical Testing Roadmap for Race<a class="headerlink" href="#2912-a-practical-testing-roadmap-for-race" title="Permanent link">&para;</a></h2>
+<p>A gradual validation process can follow these steps:</p>
+<ol>
+<li>Test vector and matrix operations.</li>
+<li>Test ray generation.</li>
+<li>Test sphere intersections.</li>
+<li>Test triangle intersections.</li>
+<li>Test AABB intersections.</li>
+<li>Compare BVH results with brute-force results.</li>
+<li>Test normal calculations.</li>
+<li>Validate material and lighting models.</li>
+<li>Introduce deterministic rendering.</li>
+<li>Add image regression tests.</li>
+<li>Measure performance across representative scenes.</li>
+</ol>
+<p>This approach catches errors close to their source rather than relying entirely on visual inspection.</p>
+<h2 id="2913-looking-ahead">29.13 Looking Ahead<a class="headerlink" href="#2913-looking-ahead" title="Permanent link">&para;</a></h2>
+<p>A reliable renderer needs a way to demonstrate its capabilities through complete scenes.</p>
+<p>The final goal of this project is not simply to display geometric primitives. It is to render a detailed racing vehicle with convincing materials, lighting, and reflections.</p>
+<p>The next chapter brings the previous concepts together into a practical static rendering workflow for a complete vehicle scene.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
