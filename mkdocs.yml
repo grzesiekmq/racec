@@ -1,0 +1,71 @@
+site_name: RaceLang Book
+site_description: Building a Software Ray Tracer with Race
+site_author: grzesiekmq
+
+site_url: https://grzesiekmq.github.io/racec/
+
+repo_url: https://github.com/grzesiekmq/racec
+repo_name: grzesiekmq/racec
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Chapters:
+      - Getting Started: chapters/getting-started.md
+      - Language Basics: chapters/lang-basics.md
+      - Control Flow: chapters/control-flow.md
+      - External Functions and Native Integration: chapters/external-and-native.md
+      - Data Structures for Graphics: chapters/ds-graphics.md
+      - Pixel Buffers and Image Rendering: chapters/pix-buffers-and-img-rendering.md
+      - Introduction to Ray Tracing: chapters/intro-raytracing.md
+      - Putting the Ray Tracer Together: chapters/putting-rt-together.md
+      - Triangle-Based Geometry: chapters/tri-based-geom.md
+      - Acceleration Structures: chapters/acceleration-structures.md
+      - Camera Models and Ray Generation: chapters/camera-models.md
+      - Surface Normals: chapters/surface-normals.md
+      - Light Sources and the Rendering Equation: chapters/light-sources-and-rendering-eq.md
+      - BRDF: chapters/brdf.md
+      - Metallic-Roughness Material Model: chapters/metallic-roughness.md
+      - Texture Mapping: chapters/texture-mapping.md
+      - Shadow Rays and Visibility: chapters/shadow-rays.md
+      - Reflection and Refraction: chapters/reflection-and-refraction.md
+      - Path Tracing: chapters/path-tracing.md
+      - Sampling Strategies: chapters/sampling-strategies.md
+      - Rendering Optimization: chapters/rendering-optimization.md
+      - BVH Optimization: chapters/bvh.md
+      - Scene Representation: chapters/scene.md
+      - Loading 3D Models: chapters/loading-models.md
+      - Color Spaces and Tone Mapping: chapters/color-spaces.md
+      - Physically Based Shading: chapters/pbs.md
+      - Environment Lighting: chapters/env-lighting.md
+      - Memory Management: chapters/mem-management.md
+      - Testing and Validation: chapters/testing-and-validating.md
+      - Complete Static Scene: chapters/complete-scene.md
+      - Rendering Pipeline in RaceLang: chapters/rendering-pipeline-to-racelang.md
+  - Appendices:
+      - Appendix A: chapters/A.md
+      - Appendix B: chapters/B.md
+      - Appendix C: chapters/C.md
+      - Appendix D: chapters/D.md
+      - Appendix E: chapters/E.md
+  - References: chapters/references.md
+  - About the Author: chapters/about-author.md
